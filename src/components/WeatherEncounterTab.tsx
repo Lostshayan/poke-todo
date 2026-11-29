@@ -5,11 +5,11 @@ import {
   CheckCircle2,
   Circle,
   Sparkles,
-  Thermometer,
   Droplets,
   Wind,
   Sun,
   Search,
+  Briefcase,
 } from 'lucide-react';
 import { PokemonSpecies, PrepItem, WeatherCondition, WeatherData } from '../types';
 import { TYPE_COLORS } from '../data/pokemonCatalog';
@@ -29,14 +29,24 @@ interface WeatherEncounterTabProps {
   onUseCurrentLocation: () => void;
 }
 
-const WEATHER_GRADIENTS: Record<WeatherCondition, string> = {
-  sunny: 'from-amber-950/80 via-orange-950/60 to-slate-900',
-  rain: 'from-sky-950/90 via-blue-950/70 to-slate-900',
-  thunderstorm: 'from-indigo-950/95 via-purple-950/70 to-slate-950',
-  snow: 'from-cyan-950/80 via-slate-900 to-slate-950',
-  fog: 'from-slate-800/80 via-zinc-900 to-slate-950',
-  windy: 'from-teal-950/80 via-emerald-950/50 to-slate-900',
-  cloudy: 'from-slate-900 via-slate-800/80 to-slate-950',
+const WEATHER_ARENA_BG: Record<WeatherCondition, string> = {
+  sunny: 'from-sky-700/60 via-amber-700/35 to-emerald-950/90',
+  rain: 'from-slate-900 via-sky-950/85 to-slate-950',
+  thunderstorm: 'from-slate-950 via-indigo-950/90 to-purple-950/80',
+  snow: 'from-sky-900/60 via-cyan-950/70 to-slate-950',
+  fog: 'from-slate-700/60 via-slate-800/80 to-slate-950',
+  windy: 'from-teal-900/70 via-emerald-950/70 to-slate-950',
+  cloudy: 'from-slate-800/80 via-slate-900 to-slate-950',
+};
+
+const WEATHER_PLATFORM: Record<WeatherCondition, string> = {
+  sunny: 'from-emerald-500/40 to-emerald-900/70 border-emerald-400/40',
+  rain: 'from-sky-500/35 to-blue-900/70 border-sky-400/40',
+  thunderstorm: 'from-indigo-500/35 to-purple-950/70 border-indigo-400/40',
+  snow: 'from-cyan-200/35 to-sky-900/70 border-cyan-200/40',
+  fog: 'from-slate-400/30 to-slate-800/70 border-slate-400/30',
+  windy: 'from-teal-400/35 to-emerald-900/70 border-teal-300/40',
+  cloudy: 'from-emerald-600/30 to-slate-800/70 border-emerald-500/30',
 };
 
 export const WeatherEncounterTab: React.FC<WeatherEncounterTabProps> = ({
@@ -79,9 +89,9 @@ export const WeatherEncounterTab: React.FC<WeatherEncounterTabProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Location & Weather Simulator Bar */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl border-2 border-slate-700 bg-slate-900/90 p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-dex-sm">
         <form onSubmit={handleCitySubmit} className="flex items-center gap-2 flex-1 min-w-[240px]">
           <div className="relative flex-1 max-w-xs">
             <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -89,32 +99,29 @@ export const WeatherEncounterTab: React.FC<WeatherEncounterTabProps> = ({
               type="text"
               value={cityInput}
               onChange={(e) => setCityInput(e.target.value)}
-              placeholder="Change city (e.g., Tokyo, London)..."
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+              placeholder="City (e.g., Tokyo, London)..."
+              className="w-full rounded-xl bg-slate-950 border-2 border-slate-700 pl-9 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
             />
           </div>
           <button
             type="submit"
             disabled={searching}
-            className="rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold px-3 py-2 text-slate-200 transition"
+            className="rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-xs font-bold px-3 py-1.5 text-slate-200 transition"
           >
-            {searching ? '...' : 'Set City'}
+            {searching ? '...' : 'Set'}
           </button>
           <button
             type="button"
             onClick={onUseCurrentLocation}
             title="Use GPS Location"
-            className="inline-flex items-center gap-1 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold px-3 py-2 transition"
+            className="inline-flex items-center gap-1 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border-2 border-sky-400/40 text-sky-200 text-xs font-bold px-3 py-1.5 transition"
           >
             <MapPin className="w-3.5 h-3.5" /> GPS
           </button>
         </form>
 
-        {/* Weather Preview Simulator */}
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
-            Test Weather:
-          </span>
+          <span className="font-pixel text-[9px] text-slate-400 mr-1">SIMULATE:</span>
           {(['sunny', 'rain', 'thunderstorm', 'snow', 'fog', 'windy'] as WeatherCondition[]).map(
             (cond) => (
               <button
@@ -123,9 +130,9 @@ export const WeatherEncounterTab: React.FC<WeatherEncounterTabProps> = ({
                   setCatchPhase('idle');
                   onSimulateWeather(cond);
                 }}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium capitalize border transition ${
+                className={`rounded-lg px-2.5 py-1 font-pixel text-[9px] uppercase border-2 transition ${
                   weather.condition === cond
-                    ? 'bg-amber-400/20 border-amber-400/50 text-amber-200'
+                    ? 'bg-amber-400 text-slate-950 border-slate-900'
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -136,75 +143,88 @@ export const WeatherEncounterTab: React.FC<WeatherEncounterTabProps> = ({
         </div>
       </div>
 
-      {/* Main Arena Grid */}
+      {/* Battle Arena + Field Bag Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Wild Encounter Stage */}
+        {/* Authentic Wild Battle Screen */}
         <section
-          className={`lg:col-span-7 relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-b ${WEATHER_GRADIENTS[weather.condition]} p-6 min-h-[420px] flex flex-col justify-between shadow-2xl`}
+          className={`lg:col-span-7 relative overflow-hidden rounded-3xl border-[4px] border-slate-700 bg-gradient-to-b ${WEATHER_ARENA_BG[weather.condition]} p-5 min-h-[460px] flex flex-col justify-between shadow-dex`}
         >
           <WeatherCanvas condition={weather.condition} />
 
-          {/* Weather HUD */}
-          <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-black/35 backdrop-blur-md border border-white/10 px-3 py-1 text-xs font-medium text-slate-200">
-                <MapPin className="w-3.5 h-3.5 text-sky-400" />
-                {weather.locationName}
+          {/* Top Row: Wild Pokémon HUD Box (Gen 4/5 Style) + Weather Telemetry */}
+          <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
+            {/* Wild Nameplate HUD */}
+            <div className="rounded-2xl rounded-tl-none border-[3px] border-slate-300 bg-slate-900/90 px-4 py-2.5 shadow-lg min-w-[230px]">
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-pixel text-xs text-white">{wildPokemon.name}</span>
+                <span className="font-pixel text-[9px] rounded bg-rose-500 text-white px-1.5 py-0.5">
+                  WILD
+                </span>
               </div>
-              <div className="mt-2 flex items-baseline gap-3">
-                <span className="text-4xl font-extrabold text-white">{weather.tempC}°C</span>
-                <span className="text-sm font-medium text-slate-300">{weather.description}</span>
+              <div className="flex items-center gap-1.5 mt-1.5">
+                {wildPokemon.types.map((t) => (
+                  <span
+                    key={t}
+                    className={`font-pixel text-[8px] uppercase px-2 py-0.5 rounded border ${
+                      TYPE_COLORS[t] || 'bg-slate-800 text-slate-200 border-slate-700'
+                    }`}
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+              {/* Catch Readiness HP-style Bar */}
+              <div className="mt-2 flex items-center gap-2">
+                <span className="font-pixel text-[9px] text-amber-300">PREP</span>
+                <div className="flex-1 h-2.5 rounded-full bg-slate-800 border border-slate-600 overflow-hidden p-0.5">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      readinessPct === 100
+                        ? 'bg-emerald-400'
+                        : readinessPct >= 50
+                          ? 'bg-amber-400'
+                          : 'bg-rose-500'
+                    }`}
+                    style={{ width: `${readinessPct}%` }}
+                  />
+                </div>
+                <span className="font-mono text-[10px] text-slate-300">{readinessPct}%</span>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl bg-black/30 backdrop-blur-md border border-white/10 px-3 py-2">
-                <Sun className="w-3.5 h-3.5 text-amber-300 mx-auto mb-0.5" />
-                <div className="text-[10px] text-slate-400">UV</div>
-                <div className="text-xs font-bold text-white">{weather.uvIndex}</div>
+            {/* Weather Telemetry */}
+            <div className="rounded-2xl border-2 border-white/15 bg-black/45 backdrop-blur-md px-3.5 py-2 text-right">
+              <div className="flex items-center justify-end gap-1.5 text-[11px] font-bold text-sky-300">
+                <MapPin className="w-3 h-3" /> {weather.locationName}
               </div>
-              <div className="rounded-xl bg-black/30 backdrop-blur-md border border-white/10 px-3 py-2">
-                <Droplets className="w-3.5 h-3.5 text-sky-300 mx-auto mb-0.5" />
-                <div className="text-[10px] text-slate-400">Humid</div>
-                <div className="text-xs font-bold text-white">{weather.humidity}%</div>
-              </div>
-              <div className="rounded-xl bg-black/30 backdrop-blur-md border border-white/10 px-3 py-2">
-                <Wind className="w-3.5 h-3.5 text-emerald-300 mx-auto mb-0.5" />
-                <div className="text-[10px] text-slate-400">Wind</div>
-                <div className="text-xs font-bold text-white">{weather.windKmh}km/h</div>
+              <div className="font-pixel text-base text-white mt-0.5">{weather.tempC}°C</div>
+              <div className="flex items-center justify-end gap-2.5 text-[10px] text-slate-300 mt-1">
+                <span className="inline-flex items-center gap-0.5">
+                  <Sun className="w-3 h-3 text-amber-300" /> {weather.uvIndex}
+                </span>
+                <span className="inline-flex items-center gap-0.5">
+                  <Droplets className="w-3 h-3 text-sky-300" /> {weather.humidity}%
+                </span>
+                <span className="inline-flex items-center gap-0.5">
+                  <Wind className="w-3 h-3 text-emerald-300" /> {weather.windKmh}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Center Animated Pokémon / Catching Animation */}
-          <div className="relative z-10 flex flex-col items-center justify-center my-6">
+          {/* Center Stage: Animated Pokémon on Terrain Platform */}
+          <div className="relative z-10 flex flex-col items-center justify-center my-4">
             {catchPhase === 'idle' && (
-              <>
-                <div className="relative">
-                  <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-28 h-5 rounded-full bg-black/45 blur-md" />
-                  <PokemonSprite id={wildPokemon.id} name={wildPokemon.name} size="xl" />
-                </div>
-                <div className="mt-3 text-center">
-                  <div className="flex items-center justify-center gap-2">
-                    <h3 className="text-2xl font-extrabold text-white">Wild {wildPokemon.name}</h3>
-                    {wildPokemon.types.map((t) => (
-                      <span
-                        key={t}
-                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
-                          TYPE_COLORS[t] || 'bg-slate-800 text-slate-200 border-slate-700'
-                        }`}
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="text-xs text-slate-300/90 mt-1 max-w-md">{wildPokemon.flavor}</p>
-                </div>
-              </>
+              <div className="relative flex flex-col items-center">
+                <div
+                  className={`absolute -bottom-2 w-44 h-12 rounded-[100%] bg-gradient-to-b border-2 ${WEATHER_PLATFORM[weather.condition]}`}
+                />
+                <PokemonSprite id={wildPokemon.id} name={wildPokemon.name} size="xl" />
+              </div>
             )}
 
             {catchPhase === 'throwing' && (
-              <div className="flex flex-col items-center py-8">
+              <div className="flex flex-col items-center py-6">
                 <PokemonSprite id={wildPokemon.id} name={wildPokemon.name} size="xl" capturing />
                 <div className="w-12 h-12 rounded-full border-4 border-slate-900 bg-gradient-to-b from-rose-500 via-rose-500 to-white animate-pokeball-throw shadow-xl relative">
                   <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 bg-slate-900" />
@@ -214,121 +234,132 @@ export const WeatherEncounterTab: React.FC<WeatherEncounterTabProps> = ({
             )}
 
             {catchPhase === 'wobbling' && (
-              <div className="flex flex-col items-center py-12">
+              <div className="flex flex-col items-center py-10">
                 <div className="w-14 h-14 rounded-full border-4 border-slate-900 bg-gradient-to-b from-rose-500 via-rose-500 to-white animate-pokeball-wobble shadow-2xl relative">
                   <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 bg-slate-900" />
                   <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white border-2 border-slate-900" />
                 </div>
-                <p className="mt-4 text-sm font-bold text-amber-300 animate-pulse">
-                  Catching {wildPokemon.name}...
-                </p>
               </div>
             )}
 
             {catchPhase === 'caught' && (
-              <div className="flex flex-col items-center py-4 text-center">
+              <div className="flex flex-col items-center py-4">
                 <div className="relative">
                   <Sparkles className="w-10 h-10 text-amber-300 absolute -top-3 -right-4 animate-sparkle-burst" />
                   <PokemonSprite id={wildPokemon.id} name={wildPokemon.name} size="xl" />
-                </div>
-                <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-4 py-1 text-sm font-bold text-emerald-300">
-                  Gotcha! {wildPokemon.name} was added to your Pokédex!
                 </div>
               </div>
             )}
           </div>
 
-          {/* Bottom Controls */}
-          <div className="relative z-10 flex items-center justify-between gap-3 pt-2 border-t border-white/10">
-            <button
-              onClick={() => {
-                setCatchPhase('idle');
-                onRerollSpawn();
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-black/35 hover:bg-black/50 border border-white/15 px-3.5 py-2 text-xs font-semibold text-slate-200 transition"
-            >
-              <RefreshCw className="w-3.5 h-3.5" /> Reroll Wild Spawn
-            </button>
+          {/* Bottom Classic Battle Dialogue & Action Bar */}
+          <div className="relative z-10 poke-dialog-box rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="text-xs text-slate-100 leading-relaxed flex-1">
+              {catchPhase === 'wobbling' ? (
+                <span className="font-pixel text-[11px] text-amber-300 animate-pulse">
+                  Shake... Shake... Catching {wildPokemon.name}...
+                </span>
+              ) : catchPhase === 'caught' || alreadyCaughtToday ? (
+                <span className="font-pixel text-[11px] text-emerald-300">
+                  Gotcha! {wildPokemon.name} was added to your Pokédex!
+                </span>
+              ) : (
+                <>
+                  <span className="font-pixel text-[10px] text-amber-300 block mb-1">
+                    A wild {wildPokemon.name} appeared in {weather.description}!
+                  </span>
+                  <span className="text-slate-300">{wildPokemon.flavor}</span>
+                </>
+              )}
+            </div>
 
-            <button
-              onClick={handleThrowPokeball}
-              disabled={!allPrepDone || catchPhase !== 'idle' || alreadyCaughtToday}
-              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold transition shadow-lg ${
-                alreadyCaughtToday
-                  ? 'bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 cursor-default'
-                  : allPrepDone && catchPhase === 'idle'
-                    ? 'bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-white cursor-pointer'
-                    : 'bg-slate-800/80 text-slate-500 border border-slate-700 cursor-not-allowed'
-              }`}
-            >
-              {alreadyCaughtToday
-                ? 'Caught Today ✓'
-                : allPrepDone
-                  ? 'Throw Pokéball!'
-                  : `Complete Prep (${completedPrep}/${prepItems.length})`}
-            </button>
+            <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+              <button
+                onClick={() => {
+                  setCatchPhase('idle');
+                  onRerollSpawn();
+                }}
+                title="Find another wild Pokémon"
+                className="rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 p-2.5 text-slate-200 transition"
+              >
+                <RefreshCw className="w-4 h-4" />
+              </button>
+
+              <button
+                onClick={handleThrowPokeball}
+                disabled={!allPrepDone || catchPhase !== 'idle' || alreadyCaughtToday}
+                className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-2.5 font-pixel text-[10px] transition ${
+                  alreadyCaughtToday
+                    ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300 cursor-default'
+                    : allPrepDone && catchPhase === 'idle'
+                      ? 'bg-rose-500 hover:bg-rose-400 border-slate-900 shadow-dex-red text-white cursor-pointer active:translate-y-0.5'
+                      : 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
+                }`}
+              >
+                {alreadyCaughtToday
+                  ? 'CAUGHT ✓'
+                  : allPrepDone
+                    ? 'THROW BALL!'
+                    : `PREP ${completedPrep}/${prepItems.length}`}
+              </button>
+            </div>
           </div>
         </section>
 
-        {/* Morning Prep Checklist Card */}
-        <section className="lg:col-span-5 rounded-3xl border border-slate-800 bg-slate-900/80 p-6 flex flex-col justify-between">
+        {/* Field Bag / Morning Prep Checklist */}
+        <section className="lg:col-span-5 rounded-3xl border-[3px] border-slate-700 bg-slate-900 shadow-dex overflow-hidden flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-400">
-                <Thermometer className="w-3.5 h-3.5" /> Morning Departure Prep
+            <div className="bg-slate-800/90 border-b-2 border-slate-700 px-5 py-3 flex items-center justify-between">
+              <span className="font-pixel text-[11px] text-sky-300 flex items-center gap-2">
+                <Briefcase className="w-4 h-4" /> TRAINER BAG · PREP
               </span>
-              <span className="font-mono text-xs font-bold text-slate-300">{readinessPct}% Ready</span>
-            </div>
-            <h2 className="text-xl font-bold text-white">Today’s Weather Checklist</h2>
-            <p className="text-xs text-slate-400 mt-1 mb-5">
-              Generated from live local weather. Check off every item to unlock the Pokéball throw.
-            </p>
-
-            {/* Readiness Progress Bar */}
-            <div className="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden mb-5">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300"
-                style={{ width: `${readinessPct}%` }}
-              />
+              <span className="font-pixel text-[10px] text-emerald-300">{readinessPct}%</span>
             </div>
 
-            <div className="space-y-3">
-              {prepItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => onTogglePrep(item.id)}
-                  className={`w-full flex items-start gap-3.5 rounded-2xl border p-4 text-left transition ${
-                    item.completed
-                      ? 'bg-emerald-500/10 border-emerald-500/35'
-                      : 'bg-slate-950/75 border-slate-800 hover:border-slate-700'
-                  }`}
-                >
-                  <div className="mt-0.5 shrink-0">
-                    {item.completed ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                    ) : (
-                      <Circle className="w-5 h-5 text-slate-500" />
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <div
-                      className={`text-sm font-semibold ${
-                        item.completed ? 'text-emerald-200 line-through' : 'text-white'
-                      }`}
-                    >
-                      <span className="mr-1.5">{item.icon}</span>
-                      {item.label}
+            <div className="p-5">
+              <p className="text-xs text-slate-400 mb-4">
+                Pack these weather essentials before leaving home to unlock your Pokéball throw.
+              </p>
+
+              <div className="space-y-3">
+                {prepItems.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => onTogglePrep(item.id)}
+                    className={`w-full flex items-start gap-3 rounded-2xl border-2 p-3.5 text-left transition ${
+                      item.completed
+                        ? 'bg-emerald-500/15 border-emerald-400/50'
+                        : 'bg-slate-950/80 border-slate-700 hover:border-amber-400/60 shadow-dex-sm'
+                    }`}
+                  >
+                    <div className="mt-0.5 shrink-0">
+                      {item.completed ? (
+                        <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                      ) : (
+                        <Circle className="w-5 h-5 text-slate-500" />
+                      )}
                     </div>
-                    <div className="text-xs text-slate-400 mt-0.5">{item.reason}</div>
-                  </div>
-                </button>
-              ))}
+                    <div className="flex-1">
+                      <div
+                        className={`text-sm font-bold ${
+                          item.completed ? 'text-emerald-200 line-through' : 'text-white'
+                        }`}
+                      >
+                        <span className="mr-1.5">{item.icon}</span>
+                        {item.label}
+                      </div>
+                      <div className="text-xs text-slate-400 mt-0.5">{item.reason}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl bg-slate-950/80 border border-slate-800/80 p-4 text-xs text-slate-400">
-            <strong className="text-slate-200">Why this works:</strong> Every Pokémon in your Pokédex
-            remembers the exact weather &amp; morning prep routine you completed on the day you caught it.
+          <div className="mx-5 mb-5 rounded-2xl bg-slate-950 border-2 border-slate-800 p-3.5 text-xs text-slate-400">
+            <span className="font-pixel text-[9px] text-amber-300 block mb-1">POKéDEX LOGGING</span>
+            Catching {wildPokemon.name} records today’s weather ({weather.tempC}°C) and your packed
+            checklist into your permanent archive.
           </div>
         </section>
       </div>

@@ -136,7 +136,6 @@ export function App() {
     setTimeout(() => setToast(null), 4000);
   };
 
-  // Persist state
   useEffect(() => {
     const payload: SavedState = {
       caughtList,
@@ -292,7 +291,7 @@ export function App() {
     };
     setCaughtList((prev) => [newCatch, ...prev]);
     setLastWeatherCatchDate(todayKey);
-    showToast(`🎉 Caught ${wildPokemon.name}! Logged to your Pokédex.`);
+    showToast(`Gotcha! ${wildPokemon.name} was registered in your Pokédex!`);
   };
 
   const handleRerollSpawn = () => {
@@ -389,61 +388,74 @@ export function App() {
   };
 
   const navItems: { id: AppTab; label: string; icon: React.ReactNode; badge?: string }[] = [
-    { id: 'home', label: 'Home', icon: <Home className="w-4 h-4" /> },
+    { id: 'home', label: 'TRAINER', icon: <Home className="w-3.5 h-3.5" /> },
     {
       id: 'weather',
-      label: 'Weather Prep',
-      icon: <CloudSun className="w-4 h-4" />,
-      badge: alreadyCaughtToday ? undefined : 'Wild!',
+      label: 'WILD PREP',
+      icon: <CloudSun className="w-3.5 h-3.5" />,
+      badge: alreadyCaughtToday ? undefined : '!',
     },
-    { id: 'planner', label: 'Planner', icon: <CalendarCheck2 className="w-4 h-4" /> },
+    { id: 'planner', label: 'RAIDS', icon: <CalendarCheck2 className="w-3.5 h-3.5" /> },
     {
       id: 'pokedex',
-      label: 'Pokédex',
-      icon: <BookOpen className="w-4 h-4" />,
+      label: 'POKéDEX',
+      icon: <BookOpen className="w-3.5 h-3.5" />,
       badge: String(caughtList.length),
     },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full border-2 border-slate-900 bg-gradient-to-b from-rose-500 via-rose-500 to-white relative shadow">
-              <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 bg-slate-900" />
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white border border-slate-900" />
+    <div className="min-h-screen text-slate-100 flex flex-col">
+      {/* Pokédex Crimson Hardware Header */}
+      <header className="sticky top-0 z-30 bg-gradient-to-b from-rose-700 to-rose-800 border-b-4 border-rose-950 shadow-lg">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+          {/* Iconic Pokédex Camera Lens + 3 LEDs */}
+          <div className="flex items-center gap-3.5">
+            <div className="relative flex items-center justify-center w-11 h-11 rounded-full bg-white border-[3px] border-slate-900 shadow-md">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-300 via-sky-500 to-blue-700 animate-lens-pulse relative overflow-hidden">
+                <div className="absolute top-1 left-1.5 w-2.5 h-2.5 rounded-full bg-white/80" />
+              </div>
             </div>
-            <div>
-              <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-white leading-none">
-                Castform Prep
-              </h1>
-              <span className="text-[11px] text-slate-400">Weather · Routine · Pokédex</span>
+
+            <div className="flex flex-col">
+              <div className="flex items-center gap-1.5 mb-1">
+                <span className="w-2.5 h-2.5 rounded-full bg-red-400 border border-slate-900 shadow-inner" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-300 border border-slate-900 shadow-inner" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 border border-slate-900 shadow-inner" />
+                <span className="ml-1.5 font-pixel text-[11px] sm:text-xs tracking-wide text-white drop-shadow">
+                  POKéPREP DEX
+                </span>
+              </div>
+              <span className="text-[10px] font-mono text-rose-200/90 hidden sm:inline">
+                OS v2.0 · WEATHER &amp; HABIT ENGINE
+              </span>
             </div>
           </div>
 
-          <nav className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto">
+          {/* Cartridge-style Navigation Tabs */}
+          <nav className="flex items-center gap-1.5 overflow-x-auto py-0.5">
             {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 font-pixel text-[10px] sm:text-[11px] border-2 transition shrink-0 ${
                     active
-                      ? 'bg-amber-400 text-slate-950 shadow'
-                      : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                      ? 'bg-amber-300 text-slate-950 border-slate-900 shadow-[0_3px_0_0_#0f172a] -translate-y-0.5'
+                      : 'bg-rose-950/60 text-rose-100 border-rose-950 hover:bg-rose-900/80'
                   }`}
                 >
                   {item.icon}
-                  <span className="hidden sm:inline">{item.label}</span>
+                  <span className="hidden md:inline">{item.label}</span>
                   {item.badge && (
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
-                        active
-                          ? 'bg-slate-950/20 text-slate-950'
-                          : 'bg-sky-500/20 text-sky-300'
+                      className={`rounded-md px-1.5 py-0.5 text-[9px] font-bold leading-none ${
+                        item.badge === '!'
+                          ? 'bg-emerald-400 text-slate-950 animate-pulse'
+                          : active
+                            ? 'bg-slate-900 text-amber-300'
+                            : 'bg-rose-700 text-white'
                       }`}
                     >
                       {item.badge}
@@ -456,11 +468,11 @@ export function App() {
         </div>
       </header>
 
-      {/* Toast Notification */}
+      {/* Classic Pokémon Dialogue Toast */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl border border-amber-400/40 bg-slate-900/95 backdrop-blur-md px-4 py-3 text-xs font-bold text-amber-200 shadow-2xl">
+        <div className="fixed bottom-5 right-5 z-50 poke-dialog-box rounded-2xl px-4 py-3 text-xs font-bold text-amber-200 flex items-center gap-2.5 max-w-sm">
           <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
-          {toast}
+          <span>{toast}</span>
         </div>
       )}
 
@@ -473,6 +485,7 @@ export function App() {
             favorites={favorites}
             todos={todos}
             todayCaught={alreadyCaughtToday}
+            totalCaught={caughtList.length}
             onAddTodo={handleAddTodo}
             onToggleTodo={handleToggleTodo}
             onDeleteTodo={handleDeleteTodo}
