@@ -10,6 +10,8 @@ import {
   Sun,
   Search,
   Briefcase,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import { PokemonSpecies, PrepItem, WeatherCondition, WeatherData } from '../types';
 import { TYPE_COLORS } from '../data/pokemonCatalog';
@@ -22,6 +24,8 @@ interface WeatherEncounterTabProps {
   prepItems: PrepItem[];
   alreadyCaughtToday: boolean;
   onTogglePrep: (id: string) => void;
+  onAddPrepItem: (label: string, icon: string) => void;
+  onDeletePrepItem: (id: string) => void;
   onCatchSuccess: () => void;
   onRerollSpawn: () => void;
   onSimulateWeather: (condition: WeatherCondition) => void;
@@ -55,6 +59,8 @@ export const WeatherEncounterTab: React.FC<WeatherEncounterTabProps> = ({
   prepItems,
   alreadyCaughtToday,
   onTogglePrep,
+  onAddPrepItem,
+  onDeletePrepItem,
   onCatchSuccess,
   onRerollSpawn,
   onSimulateWeather,
@@ -63,7 +69,19 @@ export const WeatherEncounterTab: React.FC<WeatherEncounterTabProps> = ({
 }) => {
   const [cityInput, setCityInput] = useState('');
   const [searching, setSearching] = useState(false);
+  const [customPrepLabel, setCustomPrepLabel] = useState('');
+  const [customPrepIcon, setCustomPrepIcon] = useState('🎒');
   const [catchPhase, setCatchPhase] = useState<'idle' | 'throwing' | 'wobbling' | 'caught'>('idle');
+
+  const PREP_ICONS = ['🎒', '💊', '🎧', '💻', '💧', '🔑'];
+
+  const handleAddCustomPrep = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = customPrepLabel.trim();
+    if (!trimmed) return;
+    onAddPrepItem(trimmed, customPrepIcon);
+    setCustomPrepLabel('');
+  };
 
   const completedPrep = prepItems.filter((p) => p.completed).length;
   const allPrepDone = prepItems.length > 0 && completedPrep === prepItems.length;
@@ -318,40 +336,97 @@ export const WeatherEncounterTab: React.FC<WeatherEncounterTabProps> = ({
 
             <div className="p-5">
               <p className="text-xs text-slate-400 mb-4">
-                Pack these weather essentials before leaving home to unlock your Pokéball throw.
+                Pack these weather essentials before leaving home, or add your own daily items.
               </p>
 
-              <div className="space-y-3">
-                {prepItems.map((item) => (
+              {/* Add Custom Daily Prep Form */}
+              <form onSubmit={handleAddCustomPrep} className="mb-4 space-y-2">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={customPrepLabel}
+                    onChange={(e) => setCustomPrepLabel(e.target.value)}
+                    placeholder="Add custom item (e.g., Gym bag, Laptop)..."
+                    className="flex-1 rounded-xl bg-slate-950 border-2 border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+                  />
                   <button
-                    key={item.id}
-                    onClick={() => onTogglePrep(item.id)}
-                    className={`w-full flex items-start gap-3 rounded-2xl border-2 p-3.5 text-left transition ${
-                      item.completed
-                        ? 'bg-emerald-500/15 border-emerald-400/50'
-                        : 'bg-slate-950/80 border-slate-700 hover:border-amber-400/60 shadow-dex-sm'
-                    }`}
+                    type="submit"
+                    className="inline-flex items-center gap-1 rounded-xl bg-sky-400 hover:bg-sky-300 border-2 border-slate-900 shadow-dex-sm text-slate-950 font-pixel text-[9px] px-3 py-2 transition active:translate-y-0.5"
                   >
-                    <div className="mt-0.5 shrink-0">
-                      {item.completed ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      ) : (
-                        <Circle className="w-5 h-5 text-slate-500" />
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <div
-                        className={`text-sm font-bold ${
-                          item.completed ? 'text-emerald-200 line-through' : 'text-white'
-                        }`}
-                      >
-                        <span className="mr-1.5">{item.icon}</span>
-                        {item.label}
-                      </div>
-                      <div className="text-xs text-slate-400 mt-0.5">{item.reason}</div>
-                    </div>
+                    <Plus className="w-3.5 h-3.5" /> ADD
                   </button>
-                ))}
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-pixel text-[8px] text-slate-400 mr-1">ICON:</span>
+                  {PREP_ICONS.map((icon) => (
+                    <button
+                      key={icon}
+                      type="button"
+                      onClick={() => setCustomPrepIcon(icon)}
+                      className={`w-7 h-7 rounded-lg text-sm flex items-center justify-center border transition ${
+                        customPrepIcon === icon
+                          ? 'bg-sky-500/25 border-sky-400 scale-105'
+                          : 'bg-slate-950 border-slate-800 hover:border-slate-600'
+                      }`}
+                    >
+                      {icon}
+                    </button>
+                  ))}
+                </div>
+              </form>
+
+              <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+                {prepItems.length === 0 ? (
+                  <div className="rounded-2xl border-2 border-dashed border-slate-800 p-6 text-center text-xs text-slate-500">
+                    No items in your bag. Add a custom daily item above!
+                  </div>
+                ) : (
+                  prepItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className={`group flex items-start gap-2 rounded-2xl border-2 p-3 transition ${
+                        item.completed
+                          ? 'bg-emerald-500/15 border-emerald-400/50'
+                          : 'bg-slate-950/80 border-slate-700 hover:border-amber-400/60 shadow-dex-sm'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onTogglePrep(item.id)}
+                        className="flex items-start gap-3 flex-1 text-left"
+                      >
+                        <div className="mt-0.5 shrink-0">
+                          {item.completed ? (
+                            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                          ) : (
+                            <Circle className="w-5 h-5 text-slate-500 group-hover:text-amber-400 transition" />
+                          )}
+                        </div>
+                        <div className="flex-1">
+                          <div
+                            className={`text-sm font-bold ${
+                              item.completed ? 'text-emerald-200 line-through' : 'text-white'
+                            }`}
+                          >
+                            <span className="mr-1.5">{item.icon}</span>
+                            {item.label}
+                          </div>
+                          <div className="text-xs text-slate-400 mt-0.5">{item.reason}</div>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onDeletePrepItem(item.id)}
+                        aria-label="Remove prep item"
+                        title="Remove item"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>

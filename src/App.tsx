@@ -35,6 +35,7 @@ interface SavedState {
   todos: TodoItem[];
   milestones: MilestoneGoal[];
   lastWeatherCatchDate: string | null;
+  customPrepItems?: PrepItem[];
 }
 
 const DEFAULT_STARTER: CaughtPokemon = {
@@ -123,12 +124,16 @@ export function App() {
   const [lastWeatherCatchDate, setLastWeatherCatchDate] = useState<string | null>(
     initial.lastWeatherCatchDate
   );
+  const [customPrepItems, setCustomPrepItems] = useState<PrepItem[]>(
+    initial.customPrepItems ?? []
+  );
 
   const [weather, setWeather] = useState<WeatherData>(WEATHER_PRESETS.sunny);
   const [wildPokemon, setWildPokemon] = useState<PokemonSpecies>(POKEMON_CATALOG[351]);
-  const [prepItems, setPrepItems] = useState<PrepItem[]>(() =>
-    generateMorningPrepChecklist(WEATHER_PRESETS.sunny)
-  );
+  const [prepItems, setPrepItems] = useState<PrepItem[]>(() => [
+    ...generateMorningPrepChecklist(WEATHER_PRESETS.sunny),
+    ...(initial.customPrepItems ?? []).map((item) => ({ ...item, completed: false })),
+  ]);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -143,16 +148,20 @@ export function App() {
       todos,
       milestones,
       lastWeatherCatchDate,
+      customPrepItems,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  }, [caughtList, activeBuddyUid, todos, milestones, lastWeatherCatchDate]);
+  }, [caughtList, activeBuddyUid, todos, milestones, lastWeatherCatchDate, customPrepItems]);
 
   const applyWeather = (data: WeatherData) => {
     setWeather(data);
     const pool = getWildPoolForWeather(data.condition);
     const pick = pool[Math.floor(Math.random() * pool.length)];
     setWildPokemon(pick);
-    setPrepItems(generateMorningPrepChecklist(data));
+    setPrepItems((prev) => {
+      const existingCustom = prev.filter((p) => p.isCustom);
+      return [...generateMorningPrepChecklist(data), ...existingCustom];
+    });
   };
 
   const loadGpsWeather = () => {
@@ -269,6 +278,24 @@ export function App() {
     setPrepItems((prev) =>
       prev.map((p) => (p.id === id ? { ...p, completed: !p.completed } : p))
     );
+  };
+
+  const handleAddPrepItem = (label: string, icon: string) => {
+    const newItem: PrepItem = {
+      id: `prep-custom-${Date.now()}`,
+      label,
+      reason: 'Custom daily item',
+      icon,
+      completed: false,
+      isCustom: true,
+    };
+    setPrepItems((prev) => [...prev, newItem]);
+    setCustomPrepItems((prev) => [...prev, newItem]);
+  };
+
+  const handleDeletePrepItem = (id: string) => {
+    setPrepItems((prev) => prev.filter((p) => p.id !== id));
+    setCustomPrepItems((prev) => prev.filter((p) => p.id !== id));
   };
 
   const handleCatchSuccess = () => {
@@ -501,6 +528,8 @@ export function App() {
             prepItems={prepItems}
             alreadyCaughtToday={alreadyCaughtToday}
             onTogglePrep={handleTogglePrep}
+            onAddPrepItem={handleAddPrepItem}
+            onDeletePrepItem={handleDeletePrepItem}
             onCatchSuccess={handleCatchSuccess}
             onRerollSpawn={handleRerollSpawn}
             onSimulateWeather={handleSimulateWeather}

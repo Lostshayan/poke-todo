@@ -39,6 +39,7 @@ export interface PrepItem {
   reason: string;
   icon: string;
   completed: boolean;
+  isCustom?: boolean;
 }
 
 export interface TodoItem {
